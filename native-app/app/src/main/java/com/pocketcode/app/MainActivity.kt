@@ -1,65 +1,40 @@
 package com.pocketcode.app
 
-import android.app.Activity
-import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
-import android.view.Menu
-import android.view.MenuItem
-import android.view.View
-import android.widget.EditText
-import android.widget.TextView
-import android.widget.Toast
-import androidx.activity.ComponentActivity
+import android.view.Window
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AlertDialog
-import androidx.core.content.ContextCompat
-import androidx.core.view.GravityCompat
-import androidx.drawerlayout.widget.DrawerLayout
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.navigation.NavigationView
-import java.io.File
-import java.util.*
-import kotlin.concurrent.thread
+import com.pocketcode.native.core.model.ProjectFile
+import com.pocketcode.native.core.storage.FolderStorage
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : AppCompatActivity() {
 
-    // UI Components
-    private lateinit var drawerLayout: DrawerLayout
-    private lateinit var navigationView: NavigationView
-    private lateinit var bottomNavigation: BottomNavigationView
-    private lateinit var projectRecyclerView: RecyclerView
     private lateinit var editorText: androidx.appcompat.widget.AppCompatEditText
     private lateinit var terminalOutput: android.widget.TextView
     private lateinit var lineNumbers: android.widget.TextView
+    private lateinit var bottomNavigation: com.google.android.material.bottomnavigation.BottomNavigationView
 
-    // State
-    private var currentFolderUri: Uri? = null
-    private var currentFolderName: String = "No folder"
-    private var currentFilePath: String? = null
+    private var currentFolderUri: android.net.Uri? = null
+    private lateinit var sharedPreferences: android.content.SharedPreferences
     private var isDarkTheme: Boolean = true
-    private val projectFiles: MutableList<FileItem> = mutableListOf()
 
-    // Preferences
-    private lateinit var sharedPreferences: SharedPreferences
-
-    override fun onCreate(savedInstanceState: Bundle?) {
+    override fun onCreate(savedInstanceState: android.os.Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        sharedPreferences = getSharedPreferences("pocketcode_prefs", Context.MODE_PRIVATE)
+        sharedPreferences = getSharedPreferences("pocketcode_prefs", MODE_PRIVATE)
         isDarkTheme = sharedPreferences.getBoolean("theme_dark", true)
         applyTheme()
 
         setupViews()
         setupBottomNavigation()
-        setupDrawer()
         setupEditor()
         setupEditorTextWatcher()
 
-        // Handle intent if opened from file picker
         val intent = intent
         if (Intent.ACTION_VIEW == intent.action) {
             intent.data?.let { uri ->
@@ -69,21 +44,20 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupViews() {
-        drawerLayout = findViewById(R.id.drawerLayout)
-        navigationView = findViewById(R.id.navigationView)
-        bottomNavigation = findViewById(R.id.bottomNavigation)
+        val drawerLayout = findViewById<androidx.drawerlayout.widget.DrawerLayout>(R.id.drawerLayout)
+        val navigationView = findViewById<com.google.android.material.navigation.NavigationView>(R.id.navigationView)
+        bottomNavigation = findViewById(com.google.android.material.bottomnavigation.BottomNavigationView.class)
+
         projectRecyclerView = findViewById(R.id.projectRecyclerView)
         editorText = findViewById(R.id.editorText)
         terminalOutput = findViewById(R.id.terminalOutput)
         lineNumbers = findViewById(R.id.lineNumbers)
 
-        projectRecyclerView.layoutManager = LinearLayoutManager(this)
+        projectRecyclerView.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this)
         projectRecyclerView.adapter = ProjectAdapter(projectFiles) { file ->
             openFile(file)
         }
-    }
 
-    private fun setupBottomNavigation() {
         bottomNavigation.setOnItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.nav_files -> {
@@ -105,9 +79,7 @@ class MainActivity : AppCompatActivity() {
                 else -> false
             }
         }
-    }
 
-    private fun setupDrawer() {
         navigationView.setNavigationItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.nav_open_folder -> {
@@ -159,56 +131,31 @@ class MainActivity : AppCompatActivity() {
         setupKeyBar()
     }
 
-    private fun setupKeyBar() {
-        val keyBar = findViewById<android.view.View>(R.id.key_bar)
+    private fun setupEditorTextWatcher() {
+        editorText.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
 
-        // Tab key
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+
+            override fun afterTextChanged(s: Editable?) {
+                if (s != null && currentFilePath != null) {
+                    val ext = currentFilePath?.substringAfterLast(".") ?: ""
+                    val highlighted = SyntaxHighlighter.highlight(s.toString(), ext)
+                    editorText.setText(highlighted)
+                    editorText.setSelection(s.length)
+                    updateLineNumbers(s.toString())
+                }
+            }
+        })
+    }
+
+    private fun setupKeyBar() {
         findViewById<android.widget.Button>(R.id.key_tab).setOnClickListener {
             insertText("    ")
         }
 
-        // Parens
-        findViewById<android.widget.Button>(R.id.key_paren_open).setOnClickListener {
-            insertText("(")
-        }
-        findViewById<android.widget.Button>(R.id.key_paren_close).setOnClickListener {
-            insertText(")")
-        }
-
-        // Braces
-        findViewById<android.widget.Button>(R.id.key_brace_open).setOnClickListener {
-            insertText("{")
-        }
-        findViewById<android.widget.Button>(R.id.key_brace_close).setOnClickListener {
-            insertText("}")
-        }
-
-        // Brackets
-        findViewById<android.widget.Button>(R.id.key_bracket_open).setOnClickListener {
-            insertText("[")
-        }
-        findViewById<android.widget.Button>(R.id.key_bracket_close).setOnClickListener {
-            insertText("]")
-        }
-
-        // Quote
-        findViewById<android.widget.Button>(R.id.key_quote).setOnClickListener {
-            insertText("\"")
-        }
-
-        // Semicolon
-        findViewById<android.widget.Button>(R.id.key_semicolon).setOnClickListener {
-            insertText(";")
-        }
-
-        // Comma
-        findViewById<android.widget.Button>(R.id.key_comma).setOnClickListener {
-            insertText(",")
-        }
-
-        // Period
-        findViewById<android.widget.Button>(R.id.key_period).setOnClickListener {
-            insertText(".")
+        findViewById<android.widget.Button>(R.id.key_thunder).setOnClickListener {
+            insertText("⚡")
         }
     }
 
@@ -217,7 +164,16 @@ class MainActivity : AppCompatActivity() {
         val end = editorText.selectionEnd
         val currentText = editorText.text.toString()
         val newText = currentText.substring(0, start) + text + currentText.substring(end)
-        editorText.text = newText
+        editorText.text = SyntaxHighlighter.highlight(newText, currentFilePath)
+        editorText.setSelection(start + text.length)
+    }
+
+    private fun insertSymbol(text: String) {
+        val start = editorText.selectionStart
+        val end = editorText.selectionEnd
+        val currentText = editorText.text.toString()
+        val newText = currentText.substring(0, start) + text + currentText.substring(end)
+        editorText.text = SyntaxHighlighter.highlight(newText, currentFilePath)
         editorText.setSelection(start + text.length)
     }
 
@@ -248,12 +204,9 @@ class MainActivity : AppCompatActivity() {
         recreate()
     }
 
-    // --- Folder Operations ---
     private fun openFolderPicker() {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or
-                Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
-                Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
         }
         startActivityForResult(intent, REQUEST_OPEN_FOLDER)
     }
@@ -350,41 +303,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun applySyntaxHighlighting(fileName: String) {
-        val ext = fileName.substringAfterLast(".")
-        val highlighted = SyntaxHighlighter.highlight(editorText.text.toString(), ext)
-        editorText.text = highlighted
-        editorText.setSelection(editorText.text.length)
-    }
-
-    private fun setupEditorTextWatcher() {
-        editorText.addTextChangedListener(object : android.text.TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-
-            override fun afterTextChanged(s: Editable?) {
-                if (s != null && currentFilePath != null) {
-                    val ext = currentFilePath?.substringAfterLast(".") ?: ""
-                    val highlighted = SyntaxHighlighter.highlight(s.toString(), ext)
-                    editorText.setText(highlighted)
-                    editorText.setSelection(s.length)
-                    updateLineNumbers(s.toString())
-                }
-            }
-        })
-    }
-
-    private fun updateLineNumbers(text: String) {
-        val lineCount = text.lineCount()
-        val sb = StringBuilder()
-        for (i in 1..lineCount) {
-            sb.append(i.toString())
-            sb.append('\n')
-        }
-        lineNumbers.text = sb.toString()
-    }
-
     private fun readFileFromUri(treeUri: Uri, docId: String): String {
         val docUri = android.provider.DocumentsContract.buildDocumentUriUsingTree(treeUri, docId)
         return contentResolver.openInputStream(docUri)?.use { input ->
@@ -415,7 +333,6 @@ class MainActivity : AppCompatActivity() {
         syncModeUI()
     }
 
-    // --- File Operations ---
     private fun runCurrentFile() {
         currentFilePath ?: return
         val content = editorText.text.toString()
@@ -476,7 +393,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // --- Dialogs ---
     private fun showNewFileDialog() {
         AlertDialog.Builder(this)
             .setTitle("New File")
@@ -511,85 +427,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun renameFile(file: FileItem) {
-        AlertDialog.Builder(this)
-            .setTitle("Rename File")
-            .setView(
-                EditText(this).apply {
-                    setHint(file.name)
-                    setText(file.name)
-                    setSelection(file.name.length)
-                }
-            )
-            .setPositiveButton("Rename") { _, _ ->
-                val newName = editText.text.toString().trim()
-                if (newName.isNotEmpty() && newName != file.name) {
-                    renameFileDocument(file, newName)
-                }
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
-    }
-
-    private fun renameFileDocument(file: FileItem, newName: String) {
-        val docId = file.documentId
-        try {
-            val docUri = android.provider.DocumentsContract.buildDocumentUriUsingTree(currentFolderUri!!, file.documentId)
-            android.provider.DocumentsContract.renameDocument(contentResolver, docUri, newName)
-            
-            // Update the file item
-            val idx = projectFiles.indexOfFirst { it.documentId == docId }
-            if (idx != -1) {
-                val newPath = if (currentFolderName == "No folder") newName else "$currentFolderName/$newName"
-                projectFiles[idx] = FileItem(newName, file.isDir, docId, newPath)
-                projectRecyclerView.adapter?.notifyItemChanged(idx)
-                
-                // If this is the active file, update references
-                if (currentFilePath == file.path) {
-                    S.active = newPath
-                    title = newName
-                }
-            }
-            
-            Toast.makeText(this, "Renamed to $newName", Toast.LENGTH_SHORT).show()
-        } catch (e: Exception) {
-            e.printStackTrace()
-            toast("Rename failed")
-        }
-    }
-
-    private fun deleteFile(file: FileItem) {
-        AlertDialog.Builder(this)
-            .setTitle("Delete ${file.name}?")
-            .setMessage("This cannot be undone.")
-            .setPositiveButton("Delete") { _, _ ->
-                deleteFileDocument(file)
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
-    }
-
-    private fun deleteFileDocument(file: FileItem) {
-        try {
-            android.provider.DocumentsContract.deleteDocument(contentResolver, file.documentId)
-            
-            projectFiles.removeAll { it.documentId == file.documentId }
-            projectRecyclerView.adapter?.notifyDataSetChanged()
-            
-            // If deleting active file, clear editor
-            if (currentFilePath == file.path) {
-                S.active = null
-                editorText.text = ""
-                title = currentFolderName
-            }
-            
-            Toast.makeText(this, "Deleted ${file.name}", Toast.LENGTH_SHORT).show()
-        } catch (e: Exception) {
-            e.printStackTrace()
-            toast("Delete failed")
-        }
-    }
-
     private fun createDocument(treeUri: Uri, name: String, isDir: Boolean): String? {
         val mimeType = if (isDir) {
             android.provider.DocumentsContract.Document.MIME_TYPE_DIR
@@ -608,26 +445,6 @@ class MainActivity : AppCompatActivity() {
             e.printStackTrace()
             null
         }
-    }
-
-    private fun showSearchDialog() {
-        AlertDialog.Builder(this)
-            .setTitle("Search")
-            .setMessage("Search feature coming soon")
-            .setPositiveButton("OK", null)
-            .show()
-    }
-
-    private fun showSettingsDialog() {
-        AlertDialog.Builder(this)
-            .setTitle("Settings")
-            .setItems(arrayOf("Theme: ${if (isDarkTheme) "Dark" else "Light"}", "Clear Recent Projects")) { _, which ->
-                when (which) {
-                    0 -> toggleTheme()
-                    1 -> sharedPreferences.edit().remove("last_folder_uri").apply()
-                }
-            }
-            .show()
     }
 
     private fun showNewFolderDialog() {
@@ -686,7 +503,6 @@ Note: HTML preview requires WebView integration.
     }
 
     private fun runCodeInTerminal(code: String, lang: String, cmd: String) {
-        // Write code to temp file
         val fileName = when (lang) {
             "javascript" -> "main.js"
             "python" -> "main.py"
@@ -699,7 +515,6 @@ Note: HTML preview requires WebView integration.
                 val scriptFile = File(tempDir, fileName)
                 scriptFile.writeText(code)
 
-                // Run via Termux intent
                 val intent = Intent(Intent.ACTION_VIEW).apply {
                     setPackage("com.termux")
                     setData(Uri.fromFile(scriptFile))
@@ -713,7 +528,6 @@ Note: HTML preview requires WebView integration.
                     terminalOutput.text = "Running $lang file: $fileName\n\nCommand: $cmd $fileName\n\nOutput:\n---\n"
                 }
 
-                // Wait a bit then check output
                 thread {
                     Thread.sleep(3000)
                     runOnUiThread {
@@ -728,7 +542,6 @@ Note: HTML preview requires WebView integration.
         }
     }
 
-    // ---- Import/Export Functions ----
     private fun importFilesFromZip() {
         val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
             type = "application/zip"
@@ -737,11 +550,59 @@ Note: HTML preview requires WebView integration.
         startActivityForResult(intent, REQUEST_IMPORT_ZIP)
     }
 
+    private fun importZipFile(uri: Uri) {
+        try {
+            val tempDir = externalCacheDir ?: cacheDir
+            val zipFile = File(tempDir, "import-${System.currentTimeMillis()}.zip")
+
+            val inputStream = contentResolver.openInputStream(uri)
+            inputStream?.use { input ->
+                scriptFile.writeBytes(input.readBytes())
+            }
+        } catch (e: Exception) {
+            toast("Failed to read zip: ${e.message}")
+            return
+        }
+
+        thread {
+            try {
+                val zipFile = File(externalCacheDir ?: cacheDir, "import.zip")
+                val destDir = File(externalCacheDir ?: cacheDir, "imported-${System.currentTimeMillis()}")
+
+                import java.util.zip.ZipFile
+                val zip = java.util.zip.ZipFile(zipFile)
+                zip.entries().forEach { entry ->
+                    if (!entry.isDirectory) {
+                        val destFile = File(destDir, entry.name)
+                        destFile.parentFile.mkdirs()
+                        zip.getInputStream(entry).use { input ->
+                            destFile.outputStream().use { output ->
+                                input.copyTo(output)
+                            }
+                        }
+                    }
+                }
+
+                runOnUiThread {
+                    toast("Imported ${zip.size()} items from zip")
+                    loadProjectFiles()
+                }
+            } catch (e: Exception) {
+                runOnUiThread {
+                    toast("Import failed: ${e.message}")
+                }
+            }
+        }
+    }
+
     private fun exportProjectToZip() {
         thread {
             try {
                 val tempDir = externalCacheDir ?: cacheDir
                 val zipFile = File(tempDir, "pocket-code-export-${System.currentTimeMillis()}.zip")
+
+                java.util.zip.ZipFile(java.io.File("dummy")).use { dummy ->
+                }
 
                 val zipOut = java.util.zip.ZipOutputStream(java.io.FileOutputStream(zipFile))
 
@@ -758,9 +619,8 @@ Note: HTML preview requires WebView integration.
                 zipOut.close()
 
                 runOnUiThread {
-                    toast("Exported project to: ${zipFile.path}")
-                    
-                    // Share the zip
+                    toast("Exported project to: $zipFile")
+
                     val intent = Intent(Intent.ACTION_SEND).apply {
                         type = "application/zip"
                         putExtra(Intent.EXTRA_STREAM, Uri.fromFile(zipFile))
@@ -832,221 +692,6 @@ Note: HTML preview requires WebView integration.
         }
     }
 
-    // ============================================================================
-    // Menu Item Handlers
-    // ==========================================================================
-
-    override fun onCreateOptionsMenu(menu: android.view.Menu): Boolean {
-        menuInflater.inflate(R.menu.main_menu, menu)
-        return true
-    }
-
-    override fun onOptionsItemSelected(item: android.view.MenuItem): Boolean {
-        when (item.itemId) {
-            R.id.hdrProjNew -> {
-                showNewFileDialog()
-                true
-            }
-            R.id.action_import_zip -> {
-                importFilesFromZip()
-                true
-            }
-            R.id.action_export_zip -> {
-                exportProjectToZip()
-                true
-            }
-            else -> super.onOptionsItemSelected(item)
-        }
-    }
-
-    // ---- Import/Export Functions ----
-    private fun importFilesFromZip() {
-        val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
-            type = "application/zip"
-            addCategory(Intent.CATEGORY_OPENABLE)
-        }
-        startActivityForResult(intent, REQUEST_IMPORT_ZIP)
-    }
-
-    private fun importZipFile(uri: Uri) {
-        try {
-            val tempDir = externalCacheDir ?: cacheDir
-            val zipFile = File(tempDir, "import-${System.currentTimeMillis()}.zip")
-            
-            // Read zip file from URI
-            val inputStream = contentResolver.openInputStream(uri)
-            inputStream?.use { input ->
-                scriptFile.writeBytes(input.readBytes())
-            }
-        } catch (e: Exception) {
-            toast("Failed to read zip: ${e.message}")
-            return
-        }
-
-        // Extract zip
-        thread {
-            try {
-                val zipFile = File(externalCacheDir ?: cacheDir, "import.zip")
-                val destDir = File(externalCacheDir ?: cacheDir, "imported-${System.currentTimeMillis()}")
-                
-                // Use Java's ZipFile to extract
-                import java.util.zip.ZipFile
-                val zip = java.util.zip.ZipFile(zipFile)
-                zip.entries().forEach { entry ->
-                    if (!entry.isDirectory) {
-                        val destFile = File(destDir, entry.name)
-                        destFile.parentFile.mkdirs()
-                        zip.getInputStream(entry).use { input ->
-                            destFile.outputStream().use { output ->
-                                input.copyTo(output)
-                            }
-                        }
-                    }
-                }
-
-                // Load extracted files into project
-                runOnUiThread {
-                    toast("Imported ${zip.size()} items from zip")
-                    loadProjectFiles()
-                }
-            } catch (e: Exception) {
-                runOnUiThread {
-                    toast("Import failed: ${e.message}")
-                }
-            }
-        }
-    }
-
-    private fun exportProjectToZip() {
-        // Create temp zip with all project files
-        thread {
-            try {
-                val tempDir = externalCacheDir ?: cacheDir
-                val zipFile = File(tempDir, "pocket-code-export-${System.currentTimeMillis()}.zip")
-                
-                java.util.zip.ZipFile(java.io.File("dummy")).use { dummy ->
-                    // Just to get ZipFile class loaded
-                }
-                
-                val zipOut = java.util.zip.ZipOutputStream(java.io.FileOutputStream(zipFile))
-                
-                for (file in projectFiles) {
-                    if (!file.isDir) {
-                        val content = readFileFromUri(currentFolderUri!!, file.documentId)
-                        val entry = java.util.zip.ZipEntry(file.path)
-                        zipOut.putNextEntry(entry)
-                        zipOut.write(content.toByteArray())
-                        zipOut.closeEntry()
-                    }
-                }
-                
-                zipOut.close()
-                
-                runOnUiThread {
-                    toast("Exported project to: $zipFile")
-                    
-                    // Share the zip
-                    val intent = Intent(Intent.ACTION_SEND).apply {
-                        type = "application/zip"
-                        putExtra(Intent.EXTRA_STREAM, Uri.fromFile(zipFile))
-                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    }
-                    startActivity(Intent.createChooser(intent, "Export project to..."))
-                }
-            } catch (e: Exception) {
-                runOnUiThread {
-                    toast("Export failed: ${e.message}")
-                }
-            }
-        }
-    }
-
-    private fun importSingleFile() {
-        val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
-            type = "*/*"
-            addCategory(Intent.CATEGORY_OPENABLE)
-        }
-        startActivityForResult(intent, REQUEST_IMPORT_FILE)
-    }
-
-    private fun importFileUri(uri: Uri) {
-        try {
-            val fileName = Uri.parse(uri).lastPathSegment ?: "imported-file"
-            val data = contentResolver.openInputStream(uri)?.use { it.readBytes() }
-            
-            if (data != null) {
-                val targetPath = "$currentFolderName/$fileName"
-                val docId = createDocument(currentFolderUri!!, fileName, false)
-                if (docId != null) {
-                    writeFileToUri(currentFolderUri!!, docId, String(data, Charsets.UTF_8))
-                    projectFiles.add(FileItem(fileName, false, docId, targetPath))
-                    projectRecyclerView.adapter?.notifyDataSetChanged()
-                    toast("Imported $fileName")
-                } else {
-                    toast("Failed to import file")
-                }
-            }
-        } catch (e: Exception) {
-            toast("Import failed: ${e.message}")
-        }
-    }
-
-    private fun exportFileToUri(uri: Uri) {
-        currentFilePath ?: return
-        
-        val docId = findDocIdByPath(currentFilePath)
-        if (docId == null) {
-            toast("Could not find file")
-            return
-        }
-        
-        try {
-            val docUri = android.provider.DocumentsContract.buildDocumentUriUsingTree(currentFolderUri!!, docId)
-            val data = contentResolver.openInputStream(docUri)?.use { it.readBytes() }
-            
-            if (data != null) {
-                val outputUri = Uri.fromFile(java.io.File(uri.path))
-                val outStream = contentResolver.openOutputStream(targetUri)
-                outStream?.use { out ->
-                    out.write(data)
-                }
-                toast("File exported successfully")
-            }
-        } catch (e: Exception) {
-            toast("Export failed: ${e.message}")
-        }
-    }
-                runOnUiThread {
-                    toast("Error running file: ${e.message}")
-                }
-            }
-        }
-    }
-                runOnUiThread {
-                    toast("Error running file: ${e.message}")
-                }
-            }
-        }
-    }
-                runOnUiThread {
-                    toast("Error running file: ${e.message}")
-                }
-            }
-        }
-    }
-                runOnUiThread {
-                    toast("Error running file: ${e.message}")
-                }
-            }
-        }
-    }
-                runOnUiThread {
-                    toast("Error running file: ${e.message}")
-                }
-            }
-        }
-    }
-
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == REQUEST_OPEN_FOLDER && resultCode == Activity.RESULT_OK) {
@@ -1081,7 +726,6 @@ Note: HTML preview requires WebView integration.
     }
 }
 
-// Data class for project files
 data class FileItem(
     val name: String,
     val isDir: Boolean,
@@ -1089,7 +733,6 @@ data class FileItem(
     val path: String
 )
 
-// Adapter for project files tree
 class ProjectAdapter(
     private val items: List<FileItem>,
     private val onClick: (FileItem) -> Unit
@@ -1141,4 +784,14 @@ private fun insertSymbol(text: String) {
     val newText = currentText.substring(0, start) + text + currentText.substring(end)
     editorText.text = SyntaxHighlighter.highlight(newText, currentFilePath)
     editorText.setSelection(start + text.length)
+}
+
+private fun updateLineNumbers(text: String) {
+    val lineCount = text.lineCount()
+    val sb = StringBuilder()
+    for (i in 1..lineCount) {
+        sb.append(i.toString())
+        sb.append('\n')
+    }
+    lineNumbers.text = sb.toString()
 }

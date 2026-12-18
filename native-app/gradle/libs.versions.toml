@@ -1,0 +1,26 @@
+[versions]
+agp = "8.2.0"
+kotlin = "1.9.20"
+androidxCore = "1.12.0"
+androidxAppCompat = "1.6.1"
+androidxLifecycle = "2.8.2"
+androidxActivity = "1.8.2"
+androidxNavigation = "2.7.7"
+androidxHilt = "2.47.1"
+coil = "2.5.0"
+material = "1.11.0"
+
+[libraries]
+androidx-core = { group = "androidx.core", name = "core-ktx", version = "${androidxCore}" }
+androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version = "${androidxAppCompat}" }
+androidx-lifecycle-viewmodel = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-ktx", version = "${androidxLifecycle}" }
+androidx-lifecycle-runtime = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version = "${androidxLifecycle}" }
+androidx-activity = { group = "androidx.activity", name = "activity-ktx", version = "${androidxActivity}" }
+androidx-navigation = { group = "androidx.navigation", name = "navigation-compose", version = "${androidxNavigation}" }
+androidx-hilt-navigation = { group = "androidx.hilt", name = "hilt-navigation-compose", version = "${androidxHilt}" }
+material = { group = "com.google.android.material", name = "material", version = "${material}" }
+coil = { group = "io.coil-kt.coil", name = "coil", version = "${coil}" }
+
+[plugins]
+androidPlugin = { id = "com.android.tools.build.gradle", version = "${agp}" }
+kotlinPlugin = { id = "org.jetbrains.kotlin.android", version = "${kotlin}" }
