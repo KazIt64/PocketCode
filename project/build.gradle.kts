@@ -29,7 +29,7 @@ android {
         }
     }
     testOptions {
-        unitTests.includeAndroidResources = true
+        unitTests.isIncludeAndroidResources = true
     }
 }
 
