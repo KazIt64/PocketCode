@@ -1,11 +1,31 @@
-node_modules/
-android/app/build/
-android/build/
-android/.gradle/
-android/local.properties
-.idea/
+*.apk
+*.aab
 
-# Release signing — never commit the keystore or real passwords.
-*.jks
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!gradlew
+!gradlew.bat
+**/src/main/res/values-generated/
+*.log
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.swp
+*.swo
+
+# Kotlin
+*.class
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Signing
 *.keystore
-android/key.properties
+*.jks

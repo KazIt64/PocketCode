@@ -1,0 +1,26 @@
+<resources>
+    <string name="app_name">Pocket Code</string>
+    <string name="setup_linux">Set up Linux</string>
+    <string name="language_packs">Language Packs</string>
+    <string name="settings">Settings</string>
+    <string name="projects">Projects</string>
+    <string name="terminal">Terminal</string>
+    <string name="editor">Editor</string>
+    <string name="run">Run</string>
+    <string name="stop">Stop</string>
+    <string name="install">Install</string>
+    <string name="installed">Installed</string>
+    <string name="installing">Installing…</string>
+    <string name="error">Error</string>
+    <string name="command_not_found">Command not found</string>
+    <string name="install_package_prompt">Install required package?</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="gpl_notice">This app bundles proot, which is licensed under GPLv2+. Source code is available on request.</string>
+    <string name="rootfs_download">Downloading rootfs…</string>
+    <string name="rootfs_verify">Verifying SHA-256…</string>
+    <string name="rootfs_unpack">Unpacking rootfs…</string>
+    <string name="rootfs_ready">Linux environment ready</string>
+    <string name="terminal_no_session">No terminal session</string>
+    <string name="new_terminal_session">New terminal session</string>
+</resources>

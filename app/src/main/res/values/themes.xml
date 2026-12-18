@@ -1,0 +1,29 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Theme.PocketCode" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Primary brand color. -->
+        <item name="colorPrimary">@color/pocketcode_primary</item>
+        <item name="colorPrimaryContainer">@color/pocketcode_primary_container</item>
+        <item name="colorSecondary">@color/pocketcode_secondary</item>
+        <item name="colorSecondaryContainer">@color/pocketcode_secondary_container</item>
+        <item name="colorTertiary">@color/pocketcode_tertiary</item>
+        <item name="colorTertiaryContainer">@color/pocketcode_tertiary_container</item>
+        <item name="colorError">@color/pocketcode_error</item>
+        <item name="colorErrorContainer">@color/pocketcode_error_container</item>
+        <item name="colorSurface">@color/pocketcode_surface</item>
+        <item name="colorSurfaceContainer">@color/pocketcode_surface_container</item>
+        <item name="colorBackground">@color/pocketcode_background</item>
+        <item name="colorOnPrimary">@color/pocketcode_on_primary</item>
+        <item name="colorOnSecondary">@color/pocketcode_on_secondary</item>
+        <item name="colorOnTertiary">@color/pocketcode_on_tertiary</item>
+        <item name="colorOnError">@color/pocketcode_on_error</item>
+        <item name="colorOnSurface">@color/pocketcode_on_surface</item>
+        <item name="colorOnBackground">@color/pocketcode_on_background</item>
+        <item name="colorInverseSurface">@color/pocketcode_inverse_surface</item>
+        <item name="colorInverseOnSurface">@color/pocketcode_inverse_on_surface</item>
+        <item name="colorInversePrimary">@color/pocketcode_inverse_primary</item>
+        <item name="colorScrim">@color/pocketcode_scrim</item>
+        <item name="colorOutline">@color/pocketcode_outline</item>
+        <item name="colorOutlineVariant">@color/pocketcode_outline_variant</item>
+    </style>
+</resources>

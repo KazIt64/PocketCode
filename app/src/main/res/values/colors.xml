@@ -1,0 +1,49 @@
+<resources>
+    <color name="pocketcode_primary">#6750A4</color>
+    <color name="pocketcode_primary_container">#ADD8FF</color>
+    <color name="pocketcode_secondary">#625B71</color>
+    <color name="pocketcode_secondary_container">#E8DEF8</color>
+    <color name="pocketcode_tertiary">#7D5260</color>
+    <color name="pocketcode_tertiary_container">#FFD8E4</color>
+    <color name="pocketcode_error">#B3261E</color>
+    <color name="pocketcode_error_container">#F9DEDC</color>
+    <color name="pocketcode_surface">#FFFBFE</color>
+    <color name="pocketcode_surface_container">#F7F2FA</color>
+    <color name="pocketcode_background">#FFFBFE</color>
+    <color name="pocketcode_on_primary">#FFFFFF</color>
+    <color name="pocketcode_on_secondary">#FFFFFF</color>
+    <color name="pocketcode_on_tertiary">#FFFFFF</color>
+    <color name="pocketcode_on_error">#FFFFFF</color>
+    <color name="pocketcode_on_surface">#1C1B1F</color>
+    <color name="pocketcode_on_background">#1C1B1F</color>
+    <color name="pocketcode_inverse_surface">#322F37</color>
+    <color name="pocketcode_inverse_on_surface">#F6EFF7</color>
+    <color name="pocketcode_inverse_primary">#D0BCFF</color>
+    <color name="pocketcode_scrim">#000000</color>
+    <color name="pocketcode_outline">#79747E</color>
+    <color name="pocketcode_outline_variant">#CAC4D0</color>
+
+    <!-- Darcula theme colors -->
+    <color name="darcula_background">#2B2B2B</color>
+    <color name="darcula_surface">#3C3F41</color>
+    <color name="darcula_editor">#2B2B2B</color>
+    <color name="darcula_text">#A9B7C6</color>
+    <color name="darcula_keyword">#569CD6</color>
+    <color name="darcula_string">#CE9178</color>
+    <color name="darcula_comment">#6A9955</color>
+    <color name="darcula_function">#DCDCAA</color>
+    <color name="darcula_type">#4EC9B0</color>
+    <color name="darcula_number">#B5CEA8</color>
+
+    <!-- IntelliJ Light theme colors -->
+    <color name="intellij_light_background">#FFFFFF</color>
+    <color name="intellij_light_surface">#F0F0F0</color>
+    <color name="intellij_light_editor">#FFFFFF</color>
+    <color name="intellij_light_text">#000000</color>
+    <color name="intellij_light_keyword">#0000FF</color>
+    <color name="intellij_light_string">#A31515</color>
+    <color name="intellij_light_comment">#008000</color>
+    <color name="intellij_light_function">#795E26</color>
+    <color name="intellij_light_type">#267F99</color>
+    <color name="intellij_light_number">#098658</color>
+</resources>
