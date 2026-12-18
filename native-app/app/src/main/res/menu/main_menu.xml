@@ -26,4 +26,16 @@
         android:title="@string/action_settings"
         app:showAsAction="ifRoom" />
 
+    <item
+        android:id="@+id/action_import_zip"
+        android:icon="@drawable/ic_import"
+        android:title="@string/action_import_zip"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_export_zip"
+        android:icon="@drawable/ic_export"
+        android:title="@string/action_export_zip"
+        app:showAsAction="never" />
+
 </menu>

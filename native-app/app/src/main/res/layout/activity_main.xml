@@ -32,19 +32,53 @@
 
         <androidx.appcompat.widget.AppCompatEditText
             android:id="@+id/editorText"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="0dp"
             android:background="@android:color/transparent"
             android:gravity="top|start"
             android:inputType="textMultiLine|textNoSuggestions"
             android:minLines="20"
-            android:padding="16dp"
+            android:paddingStart="32dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="16dp"
+            android:paddingBottom="16dp"
             android:scrollbars="vertical"
             android:textColor="@android:color/white"
             android:textColorHint="@android:color/darker_gray"
             android:textSize="14sp"
             app:layout_constraintTop_toBottomOf="@id/toolbar"
             app:layout_constraintBottom_toTopOf="@+id/key_bar"
+            app:layout_constraintStart_toStartOf="@+id/lineNumbers"
+            app:layout_constraintEnd_toEndOf="parent" />
+
+        <TextView
+            android:id="@+id/lineNumbers"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:background="@android:color/transparent"
+            android:padding="16dp"
+            android:gravity="center_horizontal|top"
+            android:textColor="#8A8A8A"
+            android:textSize="14sp"
+            android:fontFamily="monospace"
+            android:textAlignment="center"
+            android:clickable="false"
+            android:focusable="false" />
+
+        <TextView
+            android:id="@+id/terminalOutput"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:background="#1e1f22"
+            android:textColor="#a9b7c6"
+            android:textColorHint="@android:color/darker_gray"
+            android:fontFamily="monospace"
+            android:fontSize="12sp"
+            android:padding="12dp"
+            android:scrollbars="vertical"
+            android:visibility="gone"
+            app:layout_constraintTop_toBottomOf="@id/key_bar"
+            app:layout_constraintBottom_toTopOf="@+id/bottomNavigation"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
 

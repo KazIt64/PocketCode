@@ -44,4 +44,16 @@
     <!-- Project files -->
     <string name="file_not_found">File not found</string>
 
+    <!-- Import/Export -->
+    <string name="action_import_zip">Import Zip</string>
+    <string name="action_export_zip">Export Zip</string>
+    <string name="dialog_import_zip_title">Import Zip</string>
+    <string name="dialog_export_zip_title">Export Zip</string>
+    <string name="dialog_import_file_title">Import File</string>
+    <string name="dialog_export_file_title">Export File</string>
+    <string name="dialog_import_file_hint">Select a zip file to import</string>
+    <string name="dialog_export_file_hint">Select location to save zip</string>
+    <string name="dialog_import_file_hint2">Select a file to import</string>
+    <string name="dialog_export_file_hint2">Select location to save file</string>
+
 </resources>
